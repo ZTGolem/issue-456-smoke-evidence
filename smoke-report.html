@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Issue #456 resolve-rate smoke report</title>
+  <style>
+    :root{
+      color-scheme:light;
+      --bg:#f4f7fb;--card:#fff;--ink:#16202f;--ink2:#55637a;--ink3:#7b869b;
+      --line:#dde4ee;--accent:#2563eb;--accent-wash:#e8efff;--good:#157347;
+      --good-wash:#e7f6ee;--warn:#b45309;--warn-wash:#fff2dd;--bad:#c9282e;
+      --bad-wash:#ffeded;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 8% 0,#dbe9ff 0,transparent 32rem),radial-gradient(circle at 92% 4%,#e7f1ff 0,transparent 28rem),var(--bg);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+    main{max-width:1220px;margin:auto;padding:36px 28px 72px}
+    .hero{padding:30px 34px;border:1px solid #dbe3ee;border-radius:24px;background:rgba(255,255,255,.92);box-shadow:0 18px 44px #17202f12}
+    .eyebrow{margin:0;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    h1{margin:10px 0 8px;font-size:clamp(28px,4vw,44px);letter-spacing:-.04em}
+    .summary{margin:0;max-width:850px;color:var(--ink2);font-size:15px}
+    .meta{display:block;margin-top:8px;color:var(--ink3);font-size:12px}
+    .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:26px}
+    .metric{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#fafbfd}
+    .metric b{display:block;font-size:30px;letter-spacing:-.04em}
+    .metric span{display:block;margin-top:2px;color:var(--ink3);font-size:12px}
+    section{margin-top:28px}
+    .head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 4px 14px}
+    h2{margin:0;font-size:21px;letter-spacing:-.03em}
+    .head small{color:var(--ink3);white-space:nowrap}
+    .card{padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 5px 22px #17202f08}
+    .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0}
+    .fact{padding:13px 16px;border:1px solid #eceff5;border-radius:12px;background:#fafbfd}
+    .fact dt{color:var(--ink3);font-size:11px;font-weight:700}
+    .fact dd{margin:3px 0 0;overflow-wrap:anywhere}
+    code{font-family:var(--mono);font-size:.9em;color:#29456d;overflow-wrap:anywhere}
+    .status{display:inline-flex;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;background:#eef1f6;color:var(--ink2)}
+    .status.pass,.status.fixed{background:var(--good-wash);color:var(--good)}
+    .status.warn,.status.manual{background:var(--warn-wash);color:var(--warn)}
+    .status.fail{background:var(--bad-wash);color:var(--bad)}
+    .tableWrap{overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 5px 22px #17202f08}
+    table{width:100%;min-width:920px;border-collapse:collapse}
+    th,td{padding:12px 15px;border-bottom:1px solid #edf0f5;text-align:left;vertical-align:top}
+    th{position:sticky;top:0;background:#fafbfe;color:var(--ink2);font-size:12px}
+    tr:last-child td{border-bottom:0}
+    tr:hover{background:#fcfdff}
+    .num{color:var(--ink3);font-family:var(--mono);font-size:12px}
+    .evidence{color:var(--ink3);font-size:12px}
+    .issues{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+    .issueCard{padding:18px 21px;border:1px solid #ffcece;border-left:5px solid var(--bad);border-radius:16px;background:#fffbfb}
+    .issueCard h3{margin:0;color:#b91c1c;font-size:16px}
+    .issueCard p{margin:8px 0;color:var(--ink2)}
+    .issueCard dt{color:var(--ink3);font-size:11px;font-weight:700}
+    .issueCard dd{margin:2px 0 0;color:var(--ink2)}
+    .tag{float:right;padding:3px 8px;border-radius:999px;background:#fee4e4;color:#9a1b21;font-size:11px;font-weight:800}
+    .fixed{display:inline-flex;gap:5px;align-items:center;margin-top:11px;padding:6px 10px;border-radius:999px;background:var(--good-wash);color:var(--good);font-size:12px;font-weight:800}
+    .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(430px,1fr));gap:16px}
+    figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 6px 22px #17202f08}
+    figure.wide{grid-column:1/-1}
+    img{display:block;width:100%;max-height:500px;object-fit:contain;background:#eef2f7}
+    figcaption{display:flex;gap:9px;align-items:flex-start;padding:11px 14px;border-top:1px solid #edf0f5;background:#fafbfd;color:var(--ink2);font-size:12.5px}
+    figcaption b{flex:none;color:var(--ink)}
+    .issue-shot{border-color:#ffcece}
+    .conclusion{border:1px solid #c8e5d2;border-radius:20px;background:linear-gradient(135deg,#f2fbf6,white 54%)}
+    .conclusion.warn{border-color:#f1d9a4;background:linear-gradient(135deg,#fff8e8,white 54%)}
+    .conclusion.fail{border-color:#ffc9c9;background:linear-gradient(135deg,#fff5f5,white 54%)}
+    .conclusion ul{margin:12px 0 0;padding-left:20px;color:#344155}
+    .conclusion li+li{margin-top:7px}
+    .empty{padding:20px;text-align:center;color:var(--ink3);background:#fafbfd;border:1px dashed var(--line);border-radius:12px}
+    .foot{margin-top:24px;color:var(--ink3);font-size:12px;text-align:center}
+    @media(max-width:860px){main{padding:22px 14px 52px}.hero{padding:23px}.shots{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column;gap:4px}}
+    @media print{body{background:white}main{max-width:none;padding:0}.card,.issueCard,figure,.tableWrap{box-shadow:none;break-inside:avoid}img{max-height:420px}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow">AI Eval Platform · evaluation detail</p>
+    <h1>Issue #456 resolve-rate smoke report</h1>
+    <p class="summary">Synthetic 10-case run reproduces #456: 4 resolved, 6 unresolved (5 of them execution failures). The fixed overview shows 4/10 = 40.0% (scored basis, matching the list) and 4/5 = 80.0% (execution-valid basis), with a 50.0% execution-failure rate. The baseline main build shows the old 4/(4+6+5) = 26.7% double count and no valid basis.</p>
+    <span class="meta">2026-12-01 · macOS · Google Chrome 158 · viewport 1440×1000</span>
+    <div class="metrics"><div class="metric"><b>10</b><span>Cases</span></div><div class="metric"><b>4</b><span>Resolved</span></div><div class="metric"><b>40.0%</b><span>Scored basis</span></div><div class="metric"><b>80.0%</b><span>Valid basis</span></div><div class="metric"><b>50.0%</b><span>Execution failure</span></div></div>
+  </header>
+
+  <section>
+    <div class="head"><h2>Environment and Artifact</h2><small>2026-12-01 · macOS · Google Chrome 158 · viewport 1440×1000</small></div>
+    <article class="card"><dl class="facts"><div class="fact"><dt>Repository</dt><dd>Shadow-Azure/ai-eval-platform</dd></div><div class="fact"><dt>Issue</dt><dd>#456</dd></div><div class="fact"><dt>Baseline</dt><dd>origin/main 046acfe</dd></div><div class="fact"><dt>Changed build</dt><dd>working tree on agent/resolve-rate-fix-50aee836e9a5</dd></div><div class="fact"><dt>Backend</dt><dd>local uvicorn + SQLite smoke DB</dd></div><div class="fact"><dt>Scenario data</dt><dd>4 succeeded/resolved, 5 failed/unresolved, 1 succeeded/unresolved</dd></div></dl></article>
+  </section>
+
+  <section>
+    <div class="head"><h2>Scenario Matrix</h2><small>6 pass</small></div>
+    <div class="tableWrap"><table><table><thead><tr><th>#</th><th>Scenario</th><th>Result</th><th>Detail</th><th>Evidence</th></tr></thead><tbody><tr><td class="num">01</td><td>Baseline overview reproduces #456</td><td><span class="status pass">REPRODUCED</span></td><td>origin/main shows 26.7%: the failed cases are already unresolved and are also added to the denominator.</td><td class="evidence">screenshots/before-overview.png</td></tr><tr><td class="num">02</td><td>Fixed overview matches list and adds valid basis</td><td><span class="status pass">PASS</span></td><td>Shows 4/10 = 40.0% scored, 4/10 = 40.0% official, 4/5 = 80.0% valid, 5/10 = 50.0% execution failure.</td><td class="evidence">screenshots/after-overview.png</td></tr><tr><td class="num">03</td><td>Results tab exposes the execution-valid card</td><td><span class="status pass">PASS</span></td><td>Official, scored, valid and failure cards carry explicit denominators; the valid denominator is execution_status=succeeded.</td><td class="evidence">screenshots/after-results.png</td></tr><tr><td class="num">04</td><td>Baseline results lacks the valid basis</td><td><span class="status pass">REPRODUCED</span></td><td>origin/main has no resolved_rate_valid card, so infrastructure failures can only depress the official result.</td><td class="evidence">screenshots/before-results.png</td></tr><tr><td class="num">05</td><td>Prototype layout comparison</td><td><span class="status pass">PASS</span></td><td>Four-card header, stacked progress with legend and adjacent context panel follow the prototype; the new basis line is the only intentional addition required by #456.</td><td class="evidence">screenshots/prototype-overview.png</td></tr><tr><td class="num">06</td><td>Prototype results comparison</td><td><span class="status pass">PASS</span></td><td>Metric-card grid, result distribution and quality summary follow the prototype; the valid basis is an additional data-driven card.</td><td class="evidence">screenshots/prototype-results.png</td></tr></tbody></table></table></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Issues and Observations</h2><small>No defects found</small></div>
+    <div class="empty">No defects were found.</div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Evidence</h2><small>6 screenshots</small></div>
+    <div class="shots"><figure class="wide"><img loading="lazy" src="screenshots/before-overview.png" alt="Baseline evaluation detail overview showing 26.7% resolve rate"><figcaption><b>Before · overview</b><span>origin/main 046acfe: 4/(4+6+5) = 26.7%, inconsistent with the list&#39;s 40.0%.</span></figcaption></figure><figure class="wide"><img loading="lazy" src="screenshots/after-overview.png" alt="Fixed evaluation detail overview showing official, scored and valid rates"><figcaption><b>After · overview</b><span>Fixed build: 4/10 = 40.0% scored, 4/5 = 80.0% valid, 5/10 = 50.0% execution failure.</span></figcaption></figure><figure class="wide"><img loading="lazy" src="screenshots/before-results.png" alt="Baseline results tab without a valid-execution metric"><figcaption><b>Before · results</b><span>origin/main 046acfe: no execution-valid card.</span></figcaption></figure><figure class="wide"><img loading="lazy" src="screenshots/after-results.png" alt="Fixed results tab with official, valid and failure metrics"><figcaption><b>After · results</b><span>Fixed build: official, valid and failure cards expose their denominators.</span></figcaption></figure><figure class="wide"><img loading="lazy" src="screenshots/prototype-overview.png" alt="Prototype evaluation detail overview"><figcaption><b>Prototype · overview</b><span>prototype/index.html detail overview; layout reference for the fixed page.</span></figcaption></figure><figure class="wide"><img loading="lazy" src="screenshots/prototype-results.png" alt="Prototype evaluation results tab"><figcaption><b>Prototype · results</b><span>prototype/index.html results tab; layout reference for the extra metric card.</span></figcaption></figure></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Automated Coverage Assessment</h2><small>3 areas reviewed</small></div>
+    <div class="tableWrap"><table><table><thead><tr><th>Area</th><th>Coverage</th><th>Conclusion</th><th>Recommendation</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></table></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Conclusion</h2><small>Smoke passed</small></div>
+    <article class="card conclusion pass"><p><strong>The fixed console reproduces #456&#39;s expected 40.0% / 80.0% split, keeps the official rate unchanged, and follows the prototype layout.</strong></p><ul><li>Before/after captured against the same run, viewport and theme.</li><li>Screenshots are hosted outside the product repository.</li></ul></article>
+  </section>
+
+  <p class="foot">Generated from browser captures and local API responses; synthetic data only.</p>
+</main>
+</body>
+</html>
