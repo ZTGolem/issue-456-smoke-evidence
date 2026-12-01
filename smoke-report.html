@@ -104,7 +104,7 @@
 
   <section>
     <div class="head"><h2>Automated Coverage Assessment</h2><small>3 areas reviewed</small></div>
-    <div class="tableWrap"><table><table><thead><tr><th>Area</th><th>Coverage</th><th>Conclusion</th><th>Recommendation</th></tr></thead><tbody><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td></td></tr></tbody></table></table></div>
+    <div class="tableWrap"><table><table><thead><tr><th>Area</th><th>Coverage</th><th>Conclusion</th><th>Recommendation</th></tr></thead><tbody><tr><td>Overview resolve rate</td><td>UT + GUI</td><td>Failed cases stay in unresolved only; detail matches list at 40.0%.</td><td>Keep the failed+unresolved regression test.</td></tr><tr><td>Execution-valid basis</td><td>UT + API + GUI</td><td>4/5 = 80.0% for the #456 sample; denominator excludes execution failures.</td><td>Existing dataset versions show the live fallback card; new imports persist the metric.</td></tr><tr><td>Status poll for HE</td><td>UT</td><td>resolved_rate_valid, valid_case_count and execution_failure_rate are returned by /status.</td><td>HE comparison should gate on execution_failure_rate before using the official rate.</td></tr></tbody></table></table></div>
   </section>
 
   <section>
