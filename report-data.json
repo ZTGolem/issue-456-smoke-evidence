@@ -4,64 +4,133 @@
   "summary": "Synthetic 10-case run reproduces #456: 4 resolved, 6 unresolved (5 of them execution failures). The fixed overview shows 4/10 = 40.0% (scored basis, matching the list) and 4/5 = 80.0% (execution-valid basis), with a 50.0% execution-failure rate. The baseline main build shows the old 4/(4+6+5) = 26.7% double count and no valid basis.",
   "meta": "2026-12-01 · macOS · Google Chrome 158 · viewport 1440×1000",
   "metrics": [
-    { "value": "10", "label": "Cases" },
-    { "value": "4", "label": "Resolved" },
-    { "value": "40.0%", "label": "Scored basis" },
-    { "value": "80.0%", "label": "Valid basis" },
-    { "value": "50.0%", "label": "Execution failure" }
+    {
+      "value": "10",
+      "label": "Cases"
+    },
+    {
+      "value": "4",
+      "label": "Resolved"
+    },
+    {
+      "value": "40.0%",
+      "label": "Scored basis"
+    },
+    {
+      "value": "80.0%",
+      "label": "Valid basis"
+    },
+    {
+      "value": "50.0%",
+      "label": "Execution failure"
+    }
   ],
   "facts": [
-    { "label": "Repository", "value": "Shadow-Azure/ai-eval-platform" },
-    { "label": "Issue", "value": "#456" },
-    { "label": "Baseline", "value": "origin/main 046acfe" },
-    { "label": "Changed build", "value": "working tree on agent/resolve-rate-fix-50aee836e9a5" },
-    { "label": "Backend", "value": "local uvicorn + SQLite smoke DB" },
-    { "label": "Scenario data", "value": "4 succeeded/resolved, 5 failed/unresolved, 1 succeeded/unresolved" }
+    {
+      "label": "Repository",
+      "value": "Shadow-Azure/ai-eval-platform"
+    },
+    {
+      "label": "Issue",
+      "value": "#456"
+    },
+    {
+      "label": "Baseline",
+      "value": "origin/main 046acfe"
+    },
+    {
+      "label": "Changed build",
+      "value": "working tree on agent/resolve-rate-fix-50aee836e9a5"
+    },
+    {
+      "label": "Backend",
+      "value": "local uvicorn + SQLite smoke DB"
+    },
+    {
+      "label": "Scenario data",
+      "value": "4 succeeded/resolved, 5 failed/unresolved, 1 succeeded/unresolved"
+    }
   ],
   "matrix": {
-    "columns": ["#", "Scenario", "Result", "Detail", "Evidence"],
+    "columns": [
+      "#",
+      "Scenario",
+      "Result",
+      "Detail",
+      "Evidence"
+    ],
     "rows": [
       {
         "id": "01",
         "name": "Baseline overview reproduces #456",
-        "status": { "kind": "pass", "label": "REPRODUCED" },
+        "status": {
+          "kind": "pass",
+          "label": "REPRODUCED"
+        },
         "detail": "origin/main shows 26.7%: the failed cases are already unresolved and are also added to the denominator.",
-        "evidence": ["screenshots/before-overview.png"]
+        "evidence": [
+          "screenshots/before-overview.png"
+        ]
       },
       {
         "id": "02",
         "name": "Fixed overview matches list and adds valid basis",
-        "status": { "kind": "pass", "label": "PASS" },
+        "status": {
+          "kind": "pass",
+          "label": "PASS"
+        },
         "detail": "Shows 4/10 = 40.0% scored, 4/10 = 40.0% official, 4/5 = 80.0% valid, 5/10 = 50.0% execution failure.",
-        "evidence": ["screenshots/after-overview.png"]
+        "evidence": [
+          "screenshots/after-overview.png"
+        ]
       },
       {
         "id": "03",
         "name": "Results tab exposes the execution-valid card",
-        "status": { "kind": "pass", "label": "PASS" },
+        "status": {
+          "kind": "pass",
+          "label": "PASS"
+        },
         "detail": "Official, scored, valid and failure cards carry explicit denominators; the valid denominator is execution_status=succeeded.",
-        "evidence": ["screenshots/after-results.png"]
+        "evidence": [
+          "screenshots/after-results.png"
+        ]
       },
       {
         "id": "04",
         "name": "Baseline results lacks the valid basis",
-        "status": { "kind": "pass", "label": "REPRODUCED" },
+        "status": {
+          "kind": "pass",
+          "label": "REPRODUCED"
+        },
         "detail": "origin/main has no resolved_rate_valid card, so infrastructure failures can only depress the official result.",
-        "evidence": ["screenshots/before-results.png"]
+        "evidence": [
+          "screenshots/before-results.png"
+        ]
       },
       {
         "id": "05",
         "name": "Prototype layout comparison",
-        "status": { "kind": "pass", "label": "PASS" },
+        "status": {
+          "kind": "pass",
+          "label": "PASS"
+        },
         "detail": "Four-card header, stacked progress with legend and adjacent context panel follow the prototype; the new basis line is the only intentional addition required by #456.",
-        "evidence": ["screenshots/prototype-overview.png"]
+        "evidence": [
+          "screenshots/prototype-overview.png"
+        ]
       },
       {
         "id": "06",
         "name": "Prototype results comparison",
-        "status": { "kind": "pass", "label": "PASS" },
+        "status": {
+          "kind": "pass",
+          "label": "PASS"
+        },
         "detail": "Metric-card grid, result distribution and quality summary follow the prototype; the valid basis is an additional data-driven card.",
-        "evidence": ["screenshots/prototype-results.png"]
+        "evidence": [
+          "screenshots/prototype-results.png"
+        ]
       }
     ]
   },
@@ -111,26 +180,31 @@
     }
   ],
   "coverage": {
-    "columns": ["Area", "Coverage", "Conclusion", "Recommendation"],
+    "columns": [
+      "Area",
+      "Coverage",
+      "Conclusion",
+      "Recommendation"
+    ],
     "rows": [
-      {
-        "area": "Overview resolve rate",
-        "coverage": "UT + GUI",
-        "conclusion": "Failed cases stay in unresolved only; detail matches list at 40.0%.",
-        "recommendation": "Keep the failed+unresolved regression test."
-      },
-      {
-        "area": "Execution-valid basis",
-        "coverage": "UT + API + GUI",
-        "conclusion": "4/5 = 80.0% for the #456 sample; denominator excludes execution failures.",
-        "recommendation": "Existing dataset versions show the live fallback card; new imports persist the metric."
-      },
-      {
-        "area": "Status poll for HE",
-        "coverage": "UT",
-        "conclusion": "resolved_rate_valid, valid_case_count and execution_failure_rate are returned by /status.",
-        "recommendation": "HE comparison should gate on execution_failure_rate before using the official rate."
-      }
+      [
+        "Overview resolve rate",
+        "UT + GUI",
+        "Failed cases stay in unresolved only; detail matches list at 40.0%.",
+        "Keep the failed+unresolved regression test."
+      ],
+      [
+        "Execution-valid basis",
+        "UT + API + GUI",
+        "4/5 = 80.0% for the #456 sample; denominator excludes execution failures.",
+        "Existing dataset versions show the live fallback card; new imports persist the metric."
+      ],
+      [
+        "Status poll for HE",
+        "UT",
+        "resolved_rate_valid, valid_case_count and execution_failure_rate are returned by /status.",
+        "HE comparison should gate on execution_failure_rate before using the official rate."
+      ]
     ]
   },
   "conclusion": {
